@@ -1,0 +1,178 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! Proved scalar baseline kernels for GNU Radio VOLK (`volk_32fc_*`), Regime B exact FMA/IEEE-754.
+//! Complex buffers are passed as interleaved `[re0, im0, re1, im1, ...]` `f32` slices of length >= 2*n.
+
+use core::ops::{Add, Mul, Neg};
+
+#[inline(always)]
+fn add32(a: f32, b: f32) -> f32 {
+    a.add(b)
+}
+
+#[inline(always)]
+fn mul32(a: f32, b: f32) -> f32 {
+    a.mul(b)
+}
+
+#[inline(always)]
+fn neg32(a: f32) -> f32 {
+    a.neg()
+}
+
+pub fn dot_32fc_32f_base(inp: &[f32], taps: &[f32], n: usize) -> (f32, f32)
+    requires { (2 * n ≤ length inp.now) × (n ≤ length taps.now) }
+{
+    let mut re: f32 = 0.0;
+    let mut im: f32 = 0.0;
+    let mut i: usize = 0;
+    while i < n {
+        let idx = 2 * i;
+        let a_re = inp[idx];
+        let a_im = inp[idx + 1];
+        let t = taps[i];
+        re = add32(re, mul32(a_re, t));
+        im = add32(im, mul32(a_im, t));
+        i += 1;
+    }
+    (re, im)
+}
+
+pub fn dot_32fc_x2_base(a: &[f32], b: &[f32], n: usize) -> (f32, f32)
+    requires { (2 * n ≤ length a.now) × (2 * n ≤ length b.now) }
+{
+    let pairs = n / 2;
+    let mut sum0_re: f32 = 0.0;
+    let mut sum0_im: f32 = 0.0;
+    let mut sum1_re: f32 = 0.0;
+    let mut sum1_im: f32 = 0.0;
+    let mut p: usize = 0;
+    while p < pairs {
+        let base = 4 * p;
+        let a0r = a[base];
+        let a0i = a[base + 1];
+        let b0r = b[base];
+        let b0i = b[base + 1];
+        let a1r = a[base + 2];
+        let a1i = a[base + 3];
+        let b1r = b[base + 2];
+        let b1i = b[base + 3];
+        sum0_re = add32(sum0_re, a0r.mul_add(b0r, neg32(mul32(a0i, b0i))));
+        sum0_im = add32(sum0_im, a0i.mul_add(b0r, mul32(a0r, b0i)));
+        sum1_re = add32(sum1_re, a1r.mul_add(b1r, neg32(mul32(a1i, b1i))));
+        sum1_im = add32(sum1_im, a1i.mul_add(b1r, mul32(a1r, b1i)));
+        p += 1;
+    }
+    let mut res_re = add32(sum0_re, sum1_re);
+    let mut res_im = add32(sum0_im, sum1_im);
+    if 2 * pairs < n {
+        let last = 2 * (n - 1);
+        let ar = a[last];
+        let ai = a[last + 1];
+        let br = b[last];
+        let bi = b[last + 1];
+        res_re = add32(res_re, ar.mul_add(br, neg32(mul32(ai, bi))));
+        res_im = add32(res_im, ai.mul_add(br, mul32(ar, bi)));
+    }
+    (res_re, res_im)
+}
+
+pub fn conj_dot_32fc_x2_base(a: &[f32], b: &[f32], n: usize) -> (f32, f32)
+    requires { (2 * n ≤ length a.now) × (2 * n ≤ length b.now) }
+{
+    let mut re: f32 = 0.0;
+    let mut im: f32 = 0.0;
+    let mut i: usize = 0;
+    while i < n {
+        let idx = 2 * i;
+        let ar = a[idx];
+        let ai = a[idx + 1];
+        let br = b[idx];
+        let bi_neg = neg32(b[idx + 1]);
+        re = add32(re, ar.mul_add(br, neg32(mul32(ai, bi_neg))));
+        im = add32(im, ai.mul_add(br, mul32(ar, bi_neg)));
+        i += 1;
+    }
+    (re, im)
+}
+
+pub fn mul_32fc_x2_base(a: &[f32], b: &[f32], out: &mut [f32], n: usize)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 * n ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let mut i: usize = 0;
+    while i < n {
+        let idx = 2 * i;
+        let ar = a[idx];
+        let ai = a[idx + 1];
+        let br = b[idx];
+        let bi = b[idx + 1];
+        out[idx] = ar.mul_add(br, neg32(mul32(ai, bi)));
+        out[idx + 1] = ar.mul_add(bi, mul32(ai, br));
+        i += 1;
+    }
+}
+
+pub fn mag_32fc_base(inp: &[f32], out: &mut [f32], n: usize)
+    requires { (2 * n ≤ length inp.now) × (n ≤ length out.old) }
+    ensures { length out.new ≡ length out.old }
+{
+    let mut i: usize = 0;
+    while i < n {
+        let idx = 2 * i;
+        let r = inp[idx];
+        let im = inp[idx + 1];
+        out[i] = r.mul_add(r, mul32(im, im)).sqrt();
+        i += 1;
+    }
+}
+
+pub fn magsq_32fc_base(inp: &[f32], out: &mut [f32], n: usize)
+    requires { (2 * n ≤ length inp.now) × (n ≤ length out.old) }
+    ensures { length out.new ≡ length out.old }
+{
+    let mut i: usize = 0;
+    while i < n {
+        let idx = 2 * i;
+        let r = inp[idx];
+        let im = inp[idx + 1];
+        out[i] = r.mul_add(r, mul32(im, im));
+        i += 1;
+    }
+}
+
+#[test]
+fn test_volk_base_identities()
+    panics_only_if { ⊤ }
+{
+    let a: [f32; 6] = [1.0, 2.0, 3.0, -1.0, -2.0, 4.0];
+    let b: [f32; 6] = [0.5, -1.5, 2.0, 1.0, 1.5, 0.25];
+    let taps: [f32; 3] = [2.0, -1.0, 0.5];
+    let (dr, di) = dot_32fc_32f_base(&a, &taps, 3);
+    assert_eq!(dr, -2.0);
+    assert_eq!(di, 7.0);
+    let (xr, xi) = dot_32fc_x2_base(&a, &b, 3);
+    assert_eq!(xr, 6.5);
+    assert_eq!(xi, 6.0);
+    let (cr, ci) = conj_dot_32fc_x2_base(&a, &b, 3);
+    assert_eq!(cr, 0.5);
+    assert_eq!(ci, 4.0);
+    let mut out_mul: [f32; 6] = [0.0; 6];
+    mul_32fc_x2_base(&a, &b, &mut out_mul, 3);
+    assert_eq!(out_mul[0], 3.5);
+    assert_eq!(out_mul[1], -0.5);
+    let c: [f32; 4] = [3.0, 4.0, 0.0, 5.0];
+    let mut m: [f32; 2] = [0.0; 2];
+    let mut msq: [f32; 2] = [0.0; 2];
+    mag_32fc_base(&c, &mut m, 2);
+    magsq_32fc_base(&c, &mut msq, 2);
+    assert_eq!(m[0], 5.0);
+    assert_eq!(m[1], 5.0);
+    assert_eq!(msq[0], 25.0);
+    assert_eq!(msq[1], 25.0);
+}

@@ -1,0 +1,45 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌≤◌
+from Rattle.volk_base.crate.given use
+    conj_dot_32fc_x2_base-given, dot_32fc_32f_base-given, dot_32fc_x2_base-given,
+    mag_32fc_base-given, magsq_32fc_base-given, mul_32fc_x2_base-given
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub dot_32fc_32f_base {𝓁} : dot_32fc_32f_base-given {𝓁, _}
+dot_32fc_32f_base = record {
+  loop-i = λ now. now.i ≤ now.n;
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+abbrev pub dot_32fc_x2_base {𝓁} : dot_32fc_x2_base-given {𝓁, _}
+dot_32fc_x2_base = record {
+  loop-p = λ now. now.p ≤ now.pairs;
+  loop-p-measure = λ now. now.pairs - now.p;
+}
+
+abbrev pub conj_dot_32fc_x2_base {𝓁} : conj_dot_32fc_x2_base-given {𝓁, _}
+conj_dot_32fc_x2_base = record {
+  loop-i = λ now. now.i ≤ now.n;
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+abbrev pub mul_32fc_x2_base {𝓁} : mul_32fc_x2_base-given {𝓁, _}
+mul_32fc_x2_base = record {
+  loop-i = λ now. (now.i ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+abbrev pub mag_32fc_base {𝓁} : mag_32fc_base-given {𝓁, _}
+mag_32fc_base = record {
+  loop-i = λ now. (now.i ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-i-measure = λ now. now.n - now.i;
+}
+
+abbrev pub magsq_32fc_base {𝓁} : magsq_32fc_base-given {𝓁, _}
+magsq_32fc_base = record {
+  loop-i = λ now. (now.i ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-i-measure = λ now. now.n - now.i;
+}

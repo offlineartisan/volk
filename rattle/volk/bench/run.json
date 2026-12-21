@@ -1,0 +1,62 @@
+{
+  "slug": "volk",
+  "timestamp_utc": "2026-12-21T14:22:06Z",
+  "pinned_cpu": 0,
+  "rounds": 15,
+  "seed": 20261221,
+  "configs": [
+    "gedk-rust-orig",
+    "gedk-rattle-opt",
+    "gedk-rust-backport"
+  ],
+  "summary": {
+    "dot_32fc_32f (256x64)": {
+      "orig_us": 6.883,
+      "rattle_opt_us": 10.89,
+      "backport_us": 7.003,
+      "rattle_speedup": 0.632,
+      "backport_speedup": 0.983,
+      "capture_pct": 2.99
+    },
+    "dot_32fc_x2 (256x64)": {
+      "orig_us": 90.3,
+      "rattle_opt_us": 13.285,
+      "backport_us": 10.43,
+      "rattle_speedup": 6.797,
+      "backport_speedup": 8.658,
+      "capture_pct": 103.71
+    },
+    "conj_dot_32fc_x2 (256x64)": {
+      "orig_us": 86.233,
+      "rattle_opt_us": 13.606,
+      "backport_us": 9.888,
+      "rattle_speedup": 6.338,
+      "backport_speedup": 8.721,
+      "capture_pct": 105.12
+    },
+    "mul_32fc_x2_16k": {
+      "orig_us": 83.758,
+      "rattle_opt_us": 4.96,
+      "backport_us": 4.278,
+      "rattle_speedup": 16.887,
+      "backport_speedup": 19.579,
+      "capture_pct": 100.87
+    },
+    "mag_32fc_16k": {
+      "orig_us": 40.196,
+      "rattle_opt_us": 2.555,
+      "backport_us": 2.455,
+      "rattle_speedup": 15.732,
+      "backport_speedup": 16.373,
+      "capture_pct": 100.27
+    },
+    "magsq_32fc_16k": {
+      "orig_us": 40.196,
+      "rattle_opt_us": 2.535,
+      "backport_us": 1.874,
+      "rattle_speedup": 15.856,
+      "backport_speedup": 21.449,
+      "capture_pct": 101.76
+    }
+  }
+}

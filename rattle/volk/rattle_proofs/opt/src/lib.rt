@@ -1,0 +1,363 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! Roofline-optimized proved SIMD `f32x8` AVX2+FMA kernels for GNU Radio VOLK.
+//! Matches `volk_*_generic` (`-mfma`) to exact 0 ULP (Regime B) via proved `StdFloat::mul_add`
+//! and `StdFloat::sqrt` lane-by-lane theorems, reused from `dsp_core`.
+
+use core::simd::StdFloat;
+use core::simd::prelude::*;
+use dsp_core::{
+    add32, cmul_dot_fma_f32x8, cmul_fma_f32x8, mag_fma_f32x8, magsq_fma_f32x8, mul32, neg32,
+};
+
+// The SIMD kernels and scalar helpers, with their exact binary32 contracts, come from
+// `dsp_core` (prototypes/dsp_core), so this crate proves only its own loops.
+
+pub fn mul_32fc_x2_opt(a: &[f32], b: &[f32], out: &mut [f32], n: usize)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 * n ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let mut i: usize = 0;
+    while i + 8 <= n {
+        let off = 2 * i;
+        let a0 = unsafe { f32x8::from_slice_unchecked(a.split_at(off).1) };
+        let a1 = unsafe { f32x8::from_slice_unchecked(a.split_at(off + 8).1) };
+        let b0 = unsafe { f32x8::from_slice_unchecked(b.split_at(off).1) };
+        let b1 = unsafe { f32x8::from_slice_unchecked(b.split_at(off + 8).1) };
+        let (ar, ai) = a0.deinterleave(a1);
+        let (br, bi) = b0.deinterleave(b1);
+        let (or, oi) = cmul_fma_f32x8(ar, ai, br, bi);
+        let (o0, o1) = or.interleave(oi);
+        unsafe { o0.copy_to_slice_unchecked(out.split_at_mut(off).1) };
+        unsafe { o1.copy_to_slice_unchecked(out.split_at_mut(off + 8).1) };
+        i += 8;
+    }
+    while i < n {
+        let idx = 2 * i;
+        let ar = a[idx];
+        let ai = a[idx + 1];
+        let br = b[idx];
+        let bi = b[idx + 1];
+        out[idx] = ar.mul_add(br, neg32(mul32(ai, bi)));
+        out[idx + 1] = ar.mul_add(bi, mul32(ai, br));
+        i += 1;
+    }
+}
+
+pub fn mag_32fc_opt(inp: &[f32], out: &mut [f32], n: usize)
+    requires { (2 * n ≤ length inp.now) × (n ≤ length out.old) }
+    ensures { length out.new ≡ length out.old }
+{
+    let mut i: usize = 0;
+    while i + 8 <= n {
+        let off = 2 * i;
+        let v0 = unsafe { f32x8::from_slice_unchecked(inp.split_at(off).1) };
+        let v1 = unsafe { f32x8::from_slice_unchecked(inp.split_at(off + 8).1) };
+        let (re, im) = v0.deinterleave(v1);
+        let mag = mag_fma_f32x8(re, im);
+        unsafe { mag.copy_to_slice_unchecked(out.split_at_mut(i).1) };
+        i += 8;
+    }
+    while i < n {
+        let idx = 2 * i;
+        let r = inp[idx];
+        let im = inp[idx + 1];
+        out[i] = r.mul_add(r, mul32(im, im)).sqrt();
+        i += 1;
+    }
+}
+
+pub fn magsq_32fc_opt(inp: &[f32], out: &mut [f32], n: usize)
+    requires { (2 * n ≤ length inp.now) × (n ≤ length out.old) }
+    ensures { length out.new ≡ length out.old }
+{
+    let mut i: usize = 0;
+    while i + 8 <= n {
+        let off = 2 * i;
+        let v0 = unsafe { f32x8::from_slice_unchecked(inp.split_at(off).1) };
+        let v1 = unsafe { f32x8::from_slice_unchecked(inp.split_at(off + 8).1) };
+        let (re, im) = v0.deinterleave(v1);
+        let msq = magsq_fma_f32x8(re, im);
+        unsafe { msq.copy_to_slice_unchecked(out.split_at_mut(i).1) };
+        i += 8;
+    }
+    while i < n {
+        let idx = 2 * i;
+        let r = inp[idx];
+        let im = inp[idx + 1];
+        out[i] = r.mul_add(r, mul32(im, im));
+        i += 1;
+    }
+}
+
+pub fn dot_32fc_32f_opt(inp: &[f32], taps: &[f32], n: usize) -> (f32, f32)
+    requires { (2 * n ≤ length inp.now) × (n ≤ length taps.now) }
+{
+    let mut re: f32 = 0.0;
+    let mut im: f32 = 0.0;
+    let mut i: usize = 0;
+    while i + 8 <= n {
+        let off = 2 * i;
+        let v0 = unsafe { f32x8::from_slice_unchecked(inp.split_at(off).1) };
+        let v1 = unsafe { f32x8::from_slice_unchecked(inp.split_at(off + 8).1) };
+        let tv = unsafe { f32x8::from_slice_unchecked(taps.split_at(i).1) };
+        let (vr, vi) = v0.deinterleave(v1);
+        let pr = (vr * tv).to_array();
+        let pi = (vi * tv).to_array();
+        re = add32(re, pr[0]);
+        re = add32(re, pr[1]);
+        re = add32(re, pr[2]);
+        re = add32(re, pr[3]);
+        re = add32(re, pr[4]);
+        re = add32(re, pr[5]);
+        re = add32(re, pr[6]);
+        re = add32(re, pr[7]);
+        im = add32(im, pi[0]);
+        im = add32(im, pi[1]);
+        im = add32(im, pi[2]);
+        im = add32(im, pi[3]);
+        im = add32(im, pi[4]);
+        im = add32(im, pi[5]);
+        im = add32(im, pi[6]);
+        im = add32(im, pi[7]);
+        i += 8;
+    }
+    while i < n {
+        let idx = 2 * i;
+        let t = taps[i];
+        re = add32(re, mul32(inp[idx], t));
+        im = add32(im, mul32(inp[idx + 1], t));
+        i += 1;
+    }
+    (re, im)
+}
+
+pub fn dot_32fc_32f_batch_opt(
+    inp: &[f32],
+    taps: &[f32],
+    out: &mut [f32],
+    blocks: usize,
+    blk_len: usize,
+)
+    requires {
+        (2 * blocks * blk_len ≤ length inp.now)
+        × (blocks * blk_len ≤ length taps.now)
+        × (2 * blocks ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let mut k: usize = 0;
+    while k < blocks {
+        let in_off = 2 * k * blk_len;
+        let t_off = k * blk_len;
+        let (_, in_tail) = inp.split_at(in_off);
+        let (_, t_tail) = taps.split_at(t_off);
+        let (re, im) = dot_32fc_32f_opt(in_tail, t_tail, blk_len);
+        out[2 * k] = re;
+        out[2 * k + 1] = im;
+        k += 1;
+    }
+}
+
+pub fn dot_32fc_x2_opt(a: &[f32], b: &[f32], n: usize) -> (f32, f32)
+    requires { (2 * n ≤ length a.now) × (2 * n ≤ length b.now) }
+{
+    let mut sum0_re: f32 = 0.0;
+    let mut sum0_im: f32 = 0.0;
+    let mut sum1_re: f32 = 0.0;
+    let mut sum1_im: f32 = 0.0;
+    let mut i: usize = 0;
+    while i + 8 <= n {
+        let off = 2 * i;
+        let a0 = unsafe { f32x8::from_slice_unchecked(a.split_at(off).1) };
+        let a1 = unsafe { f32x8::from_slice_unchecked(a.split_at(off + 8).1) };
+        let b0 = unsafe { f32x8::from_slice_unchecked(b.split_at(off).1) };
+        let b1 = unsafe { f32x8::from_slice_unchecked(b.split_at(off + 8).1) };
+        let (ar, ai) = a0.deinterleave(a1);
+        let (br, bi) = b0.deinterleave(b1);
+        let (pr_v, pi_v) = cmul_dot_fma_f32x8(ar, ai, br, bi);
+        let pr = pr_v.to_array();
+        let pi = pi_v.to_array();
+        sum0_re = add32(sum0_re, pr[0]);
+        sum0_im = add32(sum0_im, pi[0]);
+        sum1_re = add32(sum1_re, pr[1]);
+        sum1_im = add32(sum1_im, pi[1]);
+        sum0_re = add32(sum0_re, pr[2]);
+        sum0_im = add32(sum0_im, pi[2]);
+        sum1_re = add32(sum1_re, pr[3]);
+        sum1_im = add32(sum1_im, pi[3]);
+        sum0_re = add32(sum0_re, pr[4]);
+        sum0_im = add32(sum0_im, pi[4]);
+        sum1_re = add32(sum1_re, pr[5]);
+        sum1_im = add32(sum1_im, pi[5]);
+        sum0_re = add32(sum0_re, pr[6]);
+        sum0_im = add32(sum0_im, pi[6]);
+        sum1_re = add32(sum1_re, pr[7]);
+        sum1_im = add32(sum1_im, pi[7]);
+        i += 8;
+    }
+    while i + 2 <= n {
+        let base = 2 * i;
+        let a0r = a[base];
+        let a0i = a[base + 1];
+        let b0r = b[base];
+        let b0i = b[base + 1];
+        let a1r = a[base + 2];
+        let a1i = a[base + 3];
+        let b1r = b[base + 2];
+        let b1i = b[base + 3];
+        sum0_re = add32(sum0_re, a0r.mul_add(b0r, neg32(mul32(a0i, b0i))));
+        sum0_im = add32(sum0_im, a0i.mul_add(b0r, mul32(a0r, b0i)));
+        sum1_re = add32(sum1_re, a1r.mul_add(b1r, neg32(mul32(a1i, b1i))));
+        sum1_im = add32(sum1_im, a1i.mul_add(b1r, mul32(a1r, b1i)));
+        i += 2;
+    }
+    let mut res_re = add32(sum0_re, sum1_re);
+    let mut res_im = add32(sum0_im, sum1_im);
+    if i < n {
+        let last = 2 * i;
+        let ar = a[last];
+        let ai = a[last + 1];
+        let br = b[last];
+        let bi = b[last + 1];
+        res_re = add32(res_re, ar.mul_add(br, neg32(mul32(ai, bi))));
+        res_im = add32(res_im, ai.mul_add(br, mul32(ar, bi)));
+    }
+    (res_re, res_im)
+}
+
+pub fn dot_32fc_x2_batch_opt(
+    a: &[f32],
+    b: &[f32],
+    out: &mut [f32],
+    blocks: usize,
+    blk_len: usize,
+)
+    requires {
+        (2 * blocks * blk_len ≤ length a.now)
+        × (2 * blocks * blk_len ≤ length b.now)
+        × (2 * blocks ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let mut k: usize = 0;
+    while k < blocks {
+        let off = 2 * k * blk_len;
+        let (_, a_tail) = a.split_at(off);
+        let (_, b_tail) = b.split_at(off);
+        let (re, im) = dot_32fc_x2_opt(a_tail, b_tail, blk_len);
+        out[2 * k] = re;
+        out[2 * k + 1] = im;
+        k += 1;
+    }
+}
+
+pub fn conj_dot_32fc_x2_opt(a: &[f32], b: &[f32], n: usize) -> (f32, f32)
+    requires { (2 * n ≤ length a.now) × (2 * n ≤ length b.now) }
+{
+    let mut re: f32 = 0.0;
+    let mut im: f32 = 0.0;
+    let mut i: usize = 0;
+    while i + 8 <= n {
+        let off = 2 * i;
+        let a0 = unsafe { f32x8::from_slice_unchecked(a.split_at(off).1) };
+        let a1 = unsafe { f32x8::from_slice_unchecked(a.split_at(off + 8).1) };
+        let b0 = unsafe { f32x8::from_slice_unchecked(b.split_at(off).1) };
+        let b1 = unsafe { f32x8::from_slice_unchecked(b.split_at(off + 8).1) };
+        let (ar, ai) = a0.deinterleave(a1);
+        let (br, bi) = b0.deinterleave(b1);
+        let neg_bi = -bi;
+        let (pr_v, pi_v) = cmul_dot_fma_f32x8(ar, ai, br, neg_bi);
+        let pr = pr_v.to_array();
+        let pi = pi_v.to_array();
+        re = add32(re, pr[0]);
+        re = add32(re, pr[1]);
+        re = add32(re, pr[2]);
+        re = add32(re, pr[3]);
+        re = add32(re, pr[4]);
+        re = add32(re, pr[5]);
+        re = add32(re, pr[6]);
+        re = add32(re, pr[7]);
+        im = add32(im, pi[0]);
+        im = add32(im, pi[1]);
+        im = add32(im, pi[2]);
+        im = add32(im, pi[3]);
+        im = add32(im, pi[4]);
+        im = add32(im, pi[5]);
+        im = add32(im, pi[6]);
+        im = add32(im, pi[7]);
+        i += 8;
+    }
+    while i < n {
+        let idx = 2 * i;
+        let ar = a[idx];
+        let ai = a[idx + 1];
+        let br = b[idx];
+        let bi_neg = neg32(b[idx + 1]);
+        re = add32(re, ar.mul_add(br, neg32(mul32(ai, bi_neg))));
+        im = add32(im, ai.mul_add(br, mul32(ar, bi_neg)));
+        i += 1;
+    }
+    (re, im)
+}
+
+pub fn conj_dot_32fc_x2_batch_opt(
+    a: &[f32],
+    b: &[f32],
+    out: &mut [f32],
+    blocks: usize,
+    blk_len: usize,
+)
+    requires {
+        (2 * blocks * blk_len ≤ length a.now)
+        × (2 * blocks * blk_len ≤ length b.now)
+        × (2 * blocks ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let mut k: usize = 0;
+    while k < blocks {
+        let off = 2 * k * blk_len;
+        let (_, a_tail) = a.split_at(off);
+        let (_, b_tail) = b.split_at(off);
+        let (re, im) = conj_dot_32fc_x2_opt(a_tail, b_tail, blk_len);
+        out[2 * k] = re;
+        out[2 * k + 1] = im;
+        k += 1;
+    }
+}
+
+#[test]
+fn test_volk_opt_simd()
+    panics_only_if { ⊤ }
+{
+    let a: [f32; 16] = [
+        3.0, 4.0, 0.0, 5.0, 1.0, 0.0, 0.0, 1.0, 3.0, -4.0, -3.0, 4.0, 6.0, 8.0, 0.0, 0.0,
+    ];
+    let b: [f32; 16] = [
+        1.0, 0.0, 0.0, -1.0, 2.0, 3.0, 0.0, 1.0, 1.0, 0.0, 1.0, 0.0, 0.5, 0.0, 1.0, 1.0,
+    ];
+    let mut out_mul: [f32; 16] = [0.0; 16];
+    let mut out_mag: [f32; 8] = [0.0; 8];
+    let mut out_msq: [f32; 8] = [0.0; 8];
+    mul_32fc_x2_opt(&a, &b, &mut out_mul, 8);
+    mag_32fc_opt(&a, &mut out_mag, 8);
+    magsq_32fc_opt(&a, &mut out_msq, 8);
+    assert_eq!(out_mul[0], 3.0);
+    assert_eq!(out_mul[1], 4.0);
+    assert_eq!(out_mul[2], 5.0);
+    assert_eq!(out_mul[3], 0.0);
+    assert_eq!(out_mag[0], 5.0);
+    assert_eq!(out_mag[6], 10.0);
+    assert_eq!(out_msq[0], 25.0);
+    assert_eq!(out_msq[6], 100.0);
+    let taps: [f32; 8] = [1.0; 8];
+    let (dr, di) = dot_32fc_32f_opt(&a, &taps, 8);
+    assert_eq!(dr, 10.0);
+    assert_eq!(di, 18.0);
+}

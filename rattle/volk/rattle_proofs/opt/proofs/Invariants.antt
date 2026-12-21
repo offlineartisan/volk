@@ -1,0 +1,77 @@
+from RattleGenerated.Prelude use ThisTarget
+mod invariants ⦃this_target : ThisTarget⦄ where
+
+from Prim.Native.Nat use ℕ, ◌-◌, ◌≤◌
+from Rattle.volk_opt.crate.given use
+    conj_dot_32fc_x2_batch_opt-given, conj_dot_32fc_x2_opt-given,
+    dot_32fc_32f_batch_opt-given, dot_32fc_32f_opt-given,
+    dot_32fc_x2_batch_opt-given, dot_32fc_x2_opt-given,
+    mag_32fc_opt-given, magsq_32fc_opt-given, mul_32fc_x2_opt-given
+from native.List use length
+from std.Path use ◌≡◌
+
+abbrev pub mul_32fc_x2_opt {𝓁} : mul_32fc_x2_opt-given {𝓁, _}
+mul_32fc_x2_opt = record {
+  loop-i = λ now. (now.i ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-i-measure = λ now. now.n - now.i;
+  loop-i-2 = λ now. (now.i ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-i-2-measure = λ now. now.n - now.i;
+}
+
+abbrev pub mag_32fc_opt {𝓁} : mag_32fc_opt-given {𝓁, _}
+mag_32fc_opt = record {
+  loop-i = λ now. (now.i ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-i-measure = λ now. now.n - now.i;
+  loop-i-2 = λ now. (now.i ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-i-2-measure = λ now. now.n - now.i;
+}
+
+abbrev pub magsq_32fc_opt {𝓁} : magsq_32fc_opt-given {𝓁, _}
+magsq_32fc_opt = record {
+  loop-i = λ now. (now.i ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-i-measure = λ now. now.n - now.i;
+  loop-i-2 = λ now. (now.i ≤ now.n) × (length now.out.old ≡ length now.args.out.old);
+  loop-i-2-measure = λ now. now.n - now.i;
+}
+
+abbrev pub dot_32fc_32f_opt {𝓁} : dot_32fc_32f_opt-given {𝓁, _}
+dot_32fc_32f_opt = record {
+  loop-i = λ now. now.i ≤ now.n;
+  loop-i-measure = λ now. now.n - now.i;
+  loop-i-2 = λ now. now.i ≤ now.n;
+  loop-i-2-measure = λ now. now.n - now.i;
+}
+
+abbrev pub dot_32fc_32f_batch_opt {𝓁} : dot_32fc_32f_batch_opt-given {𝓁, _}
+dot_32fc_32f_batch_opt = record {
+  loop-k = λ now. (now.k ≤ now.blocks) × (length now.out.old ≡ length now.args.out.old);
+  loop-k-measure = λ now. now.blocks - now.k;
+}
+
+abbrev pub dot_32fc_x2_opt {𝓁} : dot_32fc_x2_opt-given {𝓁, _}
+dot_32fc_x2_opt = record {
+  loop-i = λ now. now.i ≤ now.n;
+  loop-i-measure = λ now. now.n - now.i;
+  loop-i-2 = λ now. now.i ≤ now.n;
+  loop-i-2-measure = λ now. now.n - now.i;
+}
+
+abbrev pub dot_32fc_x2_batch_opt {𝓁} : dot_32fc_x2_batch_opt-given {𝓁, _}
+dot_32fc_x2_batch_opt = record {
+  loop-k = λ now. (now.k ≤ now.blocks) × (length now.out.old ≡ length now.args.out.old);
+  loop-k-measure = λ now. now.blocks - now.k;
+}
+
+abbrev pub conj_dot_32fc_x2_opt {𝓁} : conj_dot_32fc_x2_opt-given {𝓁, _}
+conj_dot_32fc_x2_opt = record {
+  loop-i = λ now. now.i ≤ now.n;
+  loop-i-measure = λ now. now.n - now.i;
+  loop-i-2 = λ now. now.i ≤ now.n;
+  loop-i-2-measure = λ now. now.n - now.i;
+}
+
+abbrev pub conj_dot_32fc_x2_batch_opt {𝓁} : conj_dot_32fc_x2_batch_opt-given {𝓁, _}
+conj_dot_32fc_x2_batch_opt = record {
+  loop-k = λ now. (now.k ≤ now.blocks) × (length now.out.old ≡ length now.args.out.old);
+  loop-k-measure = λ now. now.blocks - now.k;
+}

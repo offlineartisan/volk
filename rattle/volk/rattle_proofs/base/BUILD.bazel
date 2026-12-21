@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "volk_base",
+    deps = ["@rattle//library/std"],
+    visibility = ["//volk:__subpackages__"],
+)
+
+rattle_test(
+    name = "volk_base_test",
+    size = "small",
+    crate = ":volk_base",
+)

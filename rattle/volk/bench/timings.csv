@@ -1,0 +1,271 @@
+round,config,kernel,median_us,p99_us
+0,gedk-rattle-opt,dot_32fc_32f (256x64),10.801,17.353
+0,gedk-rattle-opt,dot_32fc_x2 (256x64),13.185,18.555
+0,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.525,22.041
+0,gedk-rattle-opt,mul_32fc_x2_16k,4.699,4.739
+0,gedk-rattle-opt,mag_32fc_16k,2.445,6.162
+0,gedk-rattle-opt,magsq_32fc_16k,2.424,2.445
+0,gedk-rust-backport,dot_32fc_32f (256x64),7.013,11.571
+0,gedk-rust-backport,dot_32fc_x2 (256x64),9.507,12.684
+0,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.828,13.596
+0,gedk-rust-backport,mul_32fc_x2_16k,4.288,4.328
+0,gedk-rust-backport,mag_32fc_16k,2.454,7.845
+0,gedk-rust-backport,magsq_32fc_16k,1.874,1.894
+0,gedk-rust-orig,dot_32fc_32f (256x64),6.883,24.636
+0,gedk-rust-orig,dot_32fc_x2 (256x64),69.631,82.496
+0,gedk-rust-orig,conj_dot_32fc_x2 (256x64),65.875,70.392
+0,gedk-rust-orig,mul_32fc_x2_16k,63.71,73.428
+0,gedk-rust-orig,mag_32fc_16k,30.147,34.355
+0,gedk-rust-orig,magsq_32fc_16k,29.997,43.021
+1,gedk-rust-orig,dot_32fc_32f (256x64),6.813,6.994
+1,gedk-rust-orig,dot_32fc_x2 (256x64),84.65,95.6
+1,gedk-rust-orig,conj_dot_32fc_x2 (256x64),80.862,97.854
+1,gedk-rust-orig,mul_32fc_x2_16k,83.408,95.79
+1,gedk-rust-orig,mag_32fc_16k,40.195,44.404
+1,gedk-rust-orig,magsq_32fc_16k,40.196,44.073
+1,gedk-rattle-opt,dot_32fc_32f (256x64),10.71,15.91
+1,gedk-rattle-opt,dot_32fc_x2 (256x64),13.155,20.168
+1,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.555,18.304
+1,gedk-rattle-opt,mul_32fc_x2_16k,4.959,5.0
+1,gedk-rattle-opt,mag_32fc_16k,2.554,2.605
+1,gedk-rattle-opt,magsq_32fc_16k,2.535,4.879
+1,gedk-rust-backport,dot_32fc_32f (256x64),7.004,13.966
+1,gedk-rust-backport,dot_32fc_x2 (256x64),9.979,12.624
+1,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.868,12.053
+1,gedk-rust-backport,mul_32fc_x2_16k,4.458,8.025
+1,gedk-rust-backport,mag_32fc_16k,2.454,3.206
+1,gedk-rust-backport,magsq_32fc_16k,1.874,1.894
+2,gedk-rattle-opt,dot_32fc_32f (256x64),16.872,39.514
+2,gedk-rattle-opt,dot_32fc_x2 (256x64),20.969,26.46
+2,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),20.499,34.004
+2,gedk-rattle-opt,mul_32fc_x2_16k,7.534,13.235
+2,gedk-rattle-opt,mag_32fc_16k,3.847,4.077
+2,gedk-rattle-opt,magsq_32fc_16k,3.537,3.958
+2,gedk-rust-orig,dot_32fc_32f (256x64),8.496,8.767
+2,gedk-rust-orig,dot_32fc_x2 (256x64),105.028,150.794
+2,gedk-rust-orig,conj_dot_32fc_x2 (256x64),81.143,126.789
+2,gedk-rust-orig,mul_32fc_x2_16k,84.499,96.652
+2,gedk-rust-orig,mag_32fc_16k,40.226,44.244
+2,gedk-rust-orig,magsq_32fc_16k,40.196,44.594
+2,gedk-rust-backport,dot_32fc_32f (256x64),6.913,10.791
+2,gedk-rust-backport,dot_32fc_x2 (256x64),10.43,16.972
+2,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.889,13.115
+2,gedk-rust-backport,mul_32fc_x2_16k,4.478,4.508
+2,gedk-rust-backport,mag_32fc_16k,2.455,6.162
+2,gedk-rust-backport,magsq_32fc_16k,1.884,1.904
+3,gedk-rattle-opt,dot_32fc_32f (256x64),10.89,16.501
+3,gedk-rattle-opt,dot_32fc_x2 (256x64),13.275,18.605
+3,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.606,18.394
+3,gedk-rattle-opt,mul_32fc_x2_16k,4.719,8.476
+3,gedk-rattle-opt,mag_32fc_16k,2.414,2.425
+3,gedk-rattle-opt,magsq_32fc_16k,2.425,2.444
+3,gedk-rust-backport,dot_32fc_32f (256x64),6.993,7.074
+3,gedk-rust-backport,dot_32fc_x2 (256x64),9.568,16.571
+3,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.819,14.287
+3,gedk-rust-backport,mul_32fc_x2_16k,4.258,4.289
+3,gedk-rust-backport,mag_32fc_16k,2.455,2.485
+3,gedk-rust-backport,magsq_32fc_16k,1.874,1.904
+3,gedk-rust-orig,dot_32fc_32f (256x64),6.883,12.844
+3,gedk-rust-orig,dot_32fc_x2 (256x64),94.268,117.401
+3,gedk-rust-orig,conj_dot_32fc_x2 (256x64),85.851,105.238
+3,gedk-rust-orig,mul_32fc_x2_16k,83.497,88.316
+3,gedk-rust-orig,mag_32fc_16k,39.986,43.953
+3,gedk-rust-orig,magsq_32fc_16k,39.595,43.542
+4,gedk-rattle-opt,dot_32fc_32f (256x64),10.96,15.008
+4,gedk-rattle-opt,dot_32fc_x2 (256x64),13.285,17.433
+4,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.695,35.467
+4,gedk-rattle-opt,mul_32fc_x2_16k,4.979,7.775
+4,gedk-rattle-opt,mag_32fc_16k,2.565,2.595
+4,gedk-rattle-opt,magsq_32fc_16k,2.554,2.575
+4,gedk-rust-backport,dot_32fc_32f (256x64),7.044,10.781
+4,gedk-rust-backport,dot_32fc_x2 (256x64),9.287,9.518
+4,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.839,9.878
+4,gedk-rust-backport,mul_32fc_x2_16k,4.238,6.713
+4,gedk-rust-backport,mag_32fc_16k,2.475,2.505
+4,gedk-rust-backport,magsq_32fc_16k,1.864,1.964
+4,gedk-rust-orig,dot_32fc_32f (256x64),6.873,11.001
+4,gedk-rust-orig,dot_32fc_x2 (256x64),84.65,109.897
+4,gedk-rust-orig,conj_dot_32fc_x2 (256x64),88.016,94.999
+4,gedk-rust-orig,mul_32fc_x2_16k,83.327,88.457
+4,gedk-rust-orig,mag_32fc_16k,39.595,43.892
+4,gedk-rust-orig,magsq_32fc_16k,39.995,44.133
+5,gedk-rust-backport,dot_32fc_32f (256x64),6.943,12.293
+5,gedk-rust-backport,dot_32fc_x2 (256x64),10.46,16.05
+5,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.938,13.936
+5,gedk-rust-backport,mul_32fc_x2_16k,4.258,6.543
+5,gedk-rust-backport,mag_32fc_16k,2.445,6.011
+5,gedk-rust-backport,magsq_32fc_16k,1.874,1.894
+5,gedk-rattle-opt,dot_32fc_32f (256x64),10.841,17.153
+5,gedk-rattle-opt,dot_32fc_x2 (256x64),13.245,15.4
+5,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.546,19.106
+5,gedk-rattle-opt,mul_32fc_x2_16k,5.33,5.39
+5,gedk-rattle-opt,mag_32fc_16k,2.575,2.595
+5,gedk-rattle-opt,magsq_32fc_16k,2.555,2.575
+5,gedk-rust-orig,dot_32fc_32f (256x64),6.873,10.86
+5,gedk-rust-orig,dot_32fc_x2 (256x64),92.605,109.396
+5,gedk-rust-orig,conj_dot_32fc_x2 (256x64),80.321,98.986
+5,gedk-rust-orig,mul_32fc_x2_16k,83.658,103.806
+5,gedk-rust-orig,mag_32fc_16k,40.056,49.975
+5,gedk-rust-orig,magsq_32fc_16k,40.196,44.864
+6,gedk-rattle-opt,dot_32fc_32f (256x64),10.7,20.829
+6,gedk-rattle-opt,dot_32fc_x2 (256x64),13.145,18.895
+6,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.585,19.747
+6,gedk-rattle-opt,mul_32fc_x2_16k,4.959,5.0
+6,gedk-rattle-opt,mag_32fc_16k,2.555,4.899
+6,gedk-rattle-opt,magsq_32fc_16k,2.535,2.565
+6,gedk-rust-orig,dot_32fc_32f (256x64),6.883,6.983
+6,gedk-rust-orig,dot_32fc_x2 (256x64),89.71,106.902
+6,gedk-rust-orig,conj_dot_32fc_x2 (256x64),90.811,99.597
+6,gedk-rust-orig,mul_32fc_x2_16k,83.738,107.572
+6,gedk-rust-orig,mag_32fc_16k,40.196,44.493
+6,gedk-rust-orig,magsq_32fc_16k,40.196,46.077
+6,gedk-rust-backport,dot_32fc_32f (256x64),7.223,10.62
+6,gedk-rust-backport,dot_32fc_x2 (256x64),10.59,13.506
+6,gedk-rust-backport,conj_dot_32fc_x2 (256x64),10.109,14.207
+6,gedk-rust-backport,mul_32fc_x2_16k,4.248,4.288
+6,gedk-rust-backport,mag_32fc_16k,2.415,5.77
+6,gedk-rust-backport,magsq_32fc_16k,1.873,1.893
+7,gedk-rattle-opt,dot_32fc_32f (256x64),11.221,14.487
+7,gedk-rattle-opt,dot_32fc_x2 (256x64),13.416,16.361
+7,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.546,20.95
+7,gedk-rattle-opt,mul_32fc_x2_16k,5.33,8.636
+7,gedk-rattle-opt,mag_32fc_16k,2.725,2.755
+7,gedk-rattle-opt,magsq_32fc_16k,2.655,2.665
+7,gedk-rust-orig,dot_32fc_32f (256x64),6.873,9.859
+7,gedk-rust-orig,dot_32fc_x2 (256x64),89.76,105.118
+7,gedk-rust-orig,conj_dot_32fc_x2 (256x64),86.233,113.043
+7,gedk-rust-orig,mul_32fc_x2_16k,84.489,100.73
+7,gedk-rust-orig,mag_32fc_16k,40.196,44.463
+7,gedk-rust-orig,magsq_32fc_16k,39.996,44.554
+7,gedk-rust-backport,dot_32fc_32f (256x64),6.993,10.811
+7,gedk-rust-backport,dot_32fc_x2 (256x64),10.489,14.617
+7,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.848,12.664
+7,gedk-rust-backport,mul_32fc_x2_16k,4.258,4.269
+7,gedk-rust-backport,mag_32fc_16k,2.454,5.491
+7,gedk-rust-backport,magsq_32fc_16k,1.874,1.894
+8,gedk-rust-backport,dot_32fc_32f (256x64),7.083,7.204
+8,gedk-rust-backport,dot_32fc_x2 (256x64),9.507,13.656
+8,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.888,12.153
+8,gedk-rust-backport,mul_32fc_x2_16k,4.248,4.278
+8,gedk-rust-backport,mag_32fc_16k,2.444,7.294
+8,gedk-rust-backport,magsq_32fc_16k,1.784,1.893
+8,gedk-rattle-opt,dot_32fc_32f (256x64),10.84,11.692
+8,gedk-rattle-opt,dot_32fc_x2 (256x64),13.275,18.354
+8,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.546,17.132
+8,gedk-rattle-opt,mul_32fc_x2_16k,4.96,7.825
+8,gedk-rattle-opt,mag_32fc_16k,2.545,2.565
+8,gedk-rattle-opt,magsq_32fc_16k,2.535,2.555
+8,gedk-rust-orig,dot_32fc_32f (256x64),6.883,6.903
+8,gedk-rust-orig,dot_32fc_x2 (256x64),94.278,116.289
+8,gedk-rust-orig,conj_dot_32fc_x2 (256x64),95.399,100.389
+8,gedk-rust-orig,mul_32fc_x2_16k,83.327,88.307
+8,gedk-rust-orig,mag_32fc_16k,39.795,44.013
+8,gedk-rust-orig,magsq_32fc_16k,39.595,44.123
+9,gedk-rust-backport,dot_32fc_32f (256x64),6.943,11.652
+9,gedk-rust-backport,dot_32fc_x2 (256x64),11.081,13.776
+9,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.748,13.275
+9,gedk-rust-backport,mul_32fc_x2_16k,4.459,6.863
+9,gedk-rust-backport,mag_32fc_16k,2.575,2.585
+9,gedk-rust-backport,magsq_32fc_16k,1.964,1.974
+9,gedk-rattle-opt,dot_32fc_32f (256x64),11.101,14.577
+9,gedk-rattle-opt,dot_32fc_x2 (256x64),13.406,17.343
+9,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.766,19.096
+9,gedk-rattle-opt,mul_32fc_x2_16k,4.709,4.749
+9,gedk-rattle-opt,mag_32fc_16k,2.445,16.641
+9,gedk-rattle-opt,magsq_32fc_16k,2.425,2.515
+9,gedk-rust-orig,dot_32fc_32f (256x64),6.903,11.011
+9,gedk-rust-orig,dot_32fc_x2 (256x64),96.191,108.364
+9,gedk-rust-orig,conj_dot_32fc_x2 (256x64),86.303,105.729
+9,gedk-rust-orig,mul_32fc_x2_16k,84.239,93.907
+9,gedk-rust-orig,mag_32fc_16k,40.406,43.933
+9,gedk-rust-orig,magsq_32fc_16k,40.206,45.606
+10,gedk-rust-orig,dot_32fc_32f (256x64),6.883,13.485
+10,gedk-rust-orig,dot_32fc_x2 (256x64),84.65,88.958
+10,gedk-rust-orig,conj_dot_32fc_x2 (256x64),80.772,97.654
+10,gedk-rust-orig,mul_32fc_x2_16k,83.758,89.048
+10,gedk-rust-orig,mag_32fc_16k,40.206,44.844
+10,gedk-rust-orig,magsq_32fc_16k,40.266,44.965
+10,gedk-rattle-opt,dot_32fc_32f (256x64),10.73,15.81
+10,gedk-rattle-opt,dot_32fc_x2 (256x64),13.205,17.684
+10,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.546,19.296
+10,gedk-rattle-opt,mul_32fc_x2_16k,4.969,7.394
+10,gedk-rattle-opt,mag_32fc_16k,2.564,2.585
+10,gedk-rattle-opt,magsq_32fc_16k,2.534,2.555
+10,gedk-rust-backport,dot_32fc_32f (256x64),6.964,26.99
+10,gedk-rust-backport,dot_32fc_x2 (256x64),9.959,13.054
+10,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.849,13.946
+10,gedk-rust-backport,mul_32fc_x2_16k,4.278,4.509
+10,gedk-rust-backport,mag_32fc_16k,2.455,3.467
+10,gedk-rust-backport,magsq_32fc_16k,1.884,4.779
+11,gedk-rattle-opt,dot_32fc_32f (256x64),10.89,43.803
+11,gedk-rattle-opt,dot_32fc_x2 (256x64),13.296,18.485
+11,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.615,18.284
+11,gedk-rattle-opt,mul_32fc_x2_16k,4.709,4.739
+11,gedk-rattle-opt,mag_32fc_16k,2.444,6.712
+11,gedk-rattle-opt,magsq_32fc_16k,2.435,2.465
+11,gedk-rust-backport,dot_32fc_32f (256x64),10.399,14.037
+11,gedk-rust-backport,dot_32fc_x2 (256x64),16.902,21.391
+11,gedk-rust-backport,conj_dot_32fc_x2 (256x64),15.53,18.405
+11,gedk-rust-backport,mul_32fc_x2_16k,6.372,6.582
+11,gedk-rust-backport,mag_32fc_16k,3.396,6.412
+11,gedk-rust-backport,magsq_32fc_16k,2.645,2.796
+11,gedk-rust-orig,dot_32fc_32f (256x64),8.396,12.243
+11,gedk-rust-orig,dot_32fc_x2 (256x64),100.64,135.245
+11,gedk-rust-orig,conj_dot_32fc_x2 (256x64),99.578,104.687
+11,gedk-rust-orig,mul_32fc_x2_16k,102.523,108.284
+11,gedk-rust-orig,mag_32fc_16k,46.798,52.89
+11,gedk-rust-orig,magsq_32fc_16k,40.406,45.867
+12,gedk-rust-backport,dot_32fc_32f (256x64),7.003,11.171
+12,gedk-rust-backport,dot_32fc_x2 (256x64),10.55,17.042
+12,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.909,18.125
+12,gedk-rust-backport,mul_32fc_x2_16k,4.298,8.877
+12,gedk-rust-backport,mag_32fc_16k,2.475,3.487
+12,gedk-rust-backport,magsq_32fc_16k,1.894,1.914
+12,gedk-rattle-opt,dot_32fc_32f (256x64),10.921,16.842
+12,gedk-rattle-opt,dot_32fc_x2 (256x64),13.365,30.037
+12,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.696,19.176
+12,gedk-rattle-opt,mul_32fc_x2_16k,4.979,5.04
+12,gedk-rattle-opt,mag_32fc_16k,2.575,2.595
+12,gedk-rattle-opt,magsq_32fc_16k,2.555,6.812
+12,gedk-rust-orig,dot_32fc_32f (256x64),8.276,8.657
+12,gedk-rust-orig,dot_32fc_x2 (256x64),90.3,127.4
+12,gedk-rust-orig,conj_dot_32fc_x2 (256x64),92.224,97.333
+12,gedk-rust-orig,mul_32fc_x2_16k,84.629,90.039
+12,gedk-rust-orig,mag_32fc_16k,40.607,44.514
+12,gedk-rust-orig,magsq_32fc_16k,40.616,45.987
+13,gedk-rust-backport,dot_32fc_32f (256x64),7.163,7.193
+13,gedk-rust-backport,dot_32fc_x2 (256x64),9.568,15.469
+13,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.939,13.997
+13,gedk-rust-backport,mul_32fc_x2_16k,3.917,5.6
+13,gedk-rust-backport,mag_32fc_16k,2.295,6.813
+13,gedk-rust-backport,magsq_32fc_16k,1.743,1.764
+13,gedk-rattle-opt,dot_32fc_32f (256x64),10.93,15.278
+13,gedk-rattle-opt,dot_32fc_x2 (256x64),13.465,19.286
+13,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.776,19.116
+13,gedk-rattle-opt,mul_32fc_x2_16k,4.449,4.779
+13,gedk-rattle-opt,mag_32fc_16k,2.244,2.264
+13,gedk-rattle-opt,magsq_32fc_16k,2.244,2.274
+13,gedk-rust-orig,dot_32fc_32f (256x64),8.577,13.225
+13,gedk-rust-orig,dot_32fc_x2 (256x64),102.704,110.879
+13,gedk-rust-orig,conj_dot_32fc_x2 (256x64),103.295,146.095
+13,gedk-rust-orig,mul_32fc_x2_16k,94.198,102.203
+13,gedk-rust-orig,mag_32fc_16k,45.085,51.417
+13,gedk-rust-orig,magsq_32fc_16k,45.025,49.232
+14,gedk-rattle-opt,dot_32fc_32f (256x64),10.821,11.06
+14,gedk-rattle-opt,dot_32fc_x2 (256x64),13.355,20.879
+14,gedk-rattle-opt,conj_dot_32fc_x2 (256x64),13.706,17.783
+14,gedk-rattle-opt,mul_32fc_x2_16k,4.969,9.398
+14,gedk-rattle-opt,mag_32fc_16k,2.555,2.575
+14,gedk-rattle-opt,magsq_32fc_16k,2.535,2.565
+14,gedk-rust-orig,dot_32fc_32f (256x64),6.913,6.923
+14,gedk-rust-orig,dot_32fc_x2 (256x64),84.67,103.766
+14,gedk-rust-orig,conj_dot_32fc_x2 (256x64),86.232,107.923
+14,gedk-rust-orig,mul_32fc_x2_16k,83.758,89.669
+14,gedk-rust-orig,mag_32fc_16k,39.795,45.565
+14,gedk-rust-orig,magsq_32fc_16k,39.996,44.124
+14,gedk-rust-backport,dot_32fc_32f (256x64),6.943,13.175
+14,gedk-rust-backport,dot_32fc_x2 (256x64),10.53,14.617
+14,gedk-rust-backport,conj_dot_32fc_x2 (256x64),9.889,13.956
+14,gedk-rust-backport,mul_32fc_x2_16k,4.479,4.499
+14,gedk-rust-backport,mag_32fc_16k,2.455,5.751
+14,gedk-rust-backport,magsq_32fc_16k,1.883,1.894

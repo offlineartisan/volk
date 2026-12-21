@@ -1,0 +1,228 @@
+#![targets("x86_64-linux")]
+#![total]
+
+//! C ABI bridge for proved VOLK baseline and SIMD-optimized kernels.
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_dot_32fc_32f_base(
+    inp: &[f32],
+    taps: &[f32],
+    out: &mut [f32],
+    n: usize,
+)
+    requires {
+        (2 * n ≤ length inp.now)
+        × (n ≤ length taps.now)
+        × (2 ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let (re, im) = volk_base::dot_32fc_32f_base(inp, taps, n);
+    out[0] = re;
+    out[1] = im;
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_dot_32fc_x2_base(
+    a: &[f32],
+    b: &[f32],
+    out: &mut [f32],
+    n: usize,
+)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let (re, im) = volk_base::dot_32fc_x2_base(a, b, n);
+    out[0] = re;
+    out[1] = im;
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_conj_dot_32fc_x2_base(
+    a: &[f32],
+    b: &[f32],
+    out: &mut [f32],
+    n: usize,
+)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let (re, im) = volk_base::conj_dot_32fc_x2_base(a, b, n);
+    out[0] = re;
+    out[1] = im;
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_mul_32fc_x2_base(a: &[f32], b: &[f32], out: &mut [f32], n: usize)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 * n ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    volk_base::mul_32fc_x2_base(a, b, out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_mag_32fc_base(inp: &[f32], out: &mut [f32], n: usize)
+    requires { (2 * n ≤ length inp.now) × (n ≤ length out.old) }
+    ensures { length out.new ≡ length out.old }
+{
+    volk_base::mag_32fc_base(inp, out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_magsq_32fc_base(inp: &[f32], out: &mut [f32], n: usize)
+    requires { (2 * n ≤ length inp.now) × (n ≤ length out.old) }
+    ensures { length out.new ≡ length out.old }
+{
+    volk_base::magsq_32fc_base(inp, out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_dot_32fc_32f_opt(
+    inp: &[f32],
+    taps: &[f32],
+    out: &mut [f32],
+    n: usize,
+)
+    requires {
+        (2 * n ≤ length inp.now)
+        × (n ≤ length taps.now)
+        × (2 ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let (re, im) = volk_opt::dot_32fc_32f_opt(inp, taps, n);
+    out[0] = re;
+    out[1] = im;
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_dot_32fc_32f_batch_opt(
+    inp: &[f32],
+    taps: &[f32],
+    out: &mut [f32],
+    blocks: usize,
+    blk_len: usize,
+)
+    requires {
+        (2 * blocks * blk_len ≤ length inp.now)
+        × (blocks * blk_len ≤ length taps.now)
+        × (2 * blocks ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    volk_opt::dot_32fc_32f_batch_opt(inp, taps, out, blocks, blk_len);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_dot_32fc_x2_opt(
+    a: &[f32],
+    b: &[f32],
+    out: &mut [f32],
+    n: usize,
+)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let (re, im) = volk_opt::dot_32fc_x2_opt(a, b, n);
+    out[0] = re;
+    out[1] = im;
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_dot_32fc_x2_batch_opt(
+    a: &[f32],
+    b: &[f32],
+    out: &mut [f32],
+    blocks: usize,
+    blk_len: usize,
+)
+    requires {
+        (2 * blocks * blk_len ≤ length a.now)
+        × (2 * blocks * blk_len ≤ length b.now)
+        × (2 * blocks ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    volk_opt::dot_32fc_x2_batch_opt(a, b, out, blocks, blk_len);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_conj_dot_32fc_x2_opt(
+    a: &[f32],
+    b: &[f32],
+    out: &mut [f32],
+    n: usize,
+)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    let (re, im) = volk_opt::conj_dot_32fc_x2_opt(a, b, n);
+    out[0] = re;
+    out[1] = im;
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_conj_dot_32fc_x2_batch_opt(
+    a: &[f32],
+    b: &[f32],
+    out: &mut [f32],
+    blocks: usize,
+    blk_len: usize,
+)
+    requires {
+        (2 * blocks * blk_len ≤ length a.now)
+        × (2 * blocks * blk_len ≤ length b.now)
+        × (2 * blocks ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    volk_opt::conj_dot_32fc_x2_batch_opt(a, b, out, blocks, blk_len);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_mul_32fc_x2_opt(a: &[f32], b: &[f32], out: &mut [f32], n: usize)
+    requires {
+        (2 * n ≤ length a.now)
+        × (2 * n ≤ length b.now)
+        × (2 * n ≤ length out.old)
+    }
+    ensures { length out.new ≡ length out.old }
+{
+    volk_opt::mul_32fc_x2_opt(a, b, out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_mag_32fc_opt(inp: &[f32], out: &mut [f32], n: usize)
+    requires { (2 * n ≤ length inp.now) × (n ≤ length out.old) }
+    ensures { length out.new ≡ length out.old }
+{
+    volk_opt::mag_32fc_opt(inp, out, n);
+}
+
+#[unsafe(no_mangle)]
+pub extern "C" fn volk_rattle_magsq_32fc_opt(inp: &[f32], out: &mut [f32], n: usize)
+    requires { (2 * n ≤ length inp.now) × (n ≤ length out.old) }
+    ensures { length out.new ≡ length out.old }
+{
+    volk_opt::magsq_32fc_opt(inp, out, n);
+}

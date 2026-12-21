@@ -1,0 +1,3 @@
+-- Exact IEEE-754 binary32 FMA SIMD specs for optimized VOLK kernels, shared with dsp_core.
+
+pub from Rattle.dsp_core.specs use clane_f32, cmul_dot_fma32, cmul_fma32, lane_f32, mag_fma32, magsq_fma32

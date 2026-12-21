@@ -1,0 +1,8 @@
+from RattleGenerated.Prelude use ThisTarget
+mod proofs ⦃this_target : ThisTarget⦄ where
+
+from Rattle.core.specs.Lemmas.Auto use auto, with_elements
+from Rattle.core.specs.Lemmas.Numbers.Simd use lanes
+
+-- The kernels' lane lemmas live in dsp_core; only the loops' goals are left here.
+pub ruleset default_tactic = (with_elements, auto, lanes)

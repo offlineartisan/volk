@@ -1,0 +1,18 @@
+-- Formal algebraic (ℚ) and IEEE-754 binary32 specifications for VOLK complex kernels.
+
+from reals.Rational.Rat use ℚ, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌*◌ as ◌*ℚ◌
+
+abbrev pub cmul_q_re : ℚ → ℚ → ℚ → ℚ → ℚ
+cmul_q_re ar ai br bi = ar *ℚ br -ℚ ai *ℚ bi
+
+abbrev pub cmul_q_im : ℚ → ℚ → ℚ → ℚ → ℚ
+cmul_q_im ar ai br bi = ar *ℚ bi +ℚ ai *ℚ br
+
+abbrev pub conj_mul_q_re : ℚ → ℚ → ℚ → ℚ → ℚ
+conj_mul_q_re ar ai br bi = ar *ℚ br +ℚ ai *ℚ bi
+
+abbrev pub conj_mul_q_im : ℚ → ℚ → ℚ → ℚ → ℚ
+conj_mul_q_im ar ai br bi = ai *ℚ br -ℚ ar *ℚ bi
+
+abbrev pub magsq_q : ℚ → ℚ → ℚ
+magsq_q re im = re *ℚ re +ℚ im *ℚ im

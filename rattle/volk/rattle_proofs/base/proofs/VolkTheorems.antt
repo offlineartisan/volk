@@ -1,0 +1,45 @@
+-- 0-axiom Algebraic Complex & Hermitian Inner-Product Theorems over ℚ for VOLK.
+
+from Rattle.volk_base.specs use cmul_q_im, cmul_q_re, conj_mul_q_im, conj_mul_q_re, magsq_q
+from RattleFloats.Solve.Rat use alike, atom, ring
+from reals.Rational.Rat use ℚ, 𝟘, ◌+◌ as ◌+ℚ◌, ◌-◌ as ◌-ℚ◌, ◌*◌ as ◌*ℚ◌
+from std.Path use ◌≡◌
+
+-- 1. Brahmagupta-Fibonacci norm multiplicativity: |a * b|^2 = |a|^2 * |b|^2.
+pub cmul_norm_multiplicative_q : (ar ai br bi : ℚ)
+    → magsq_q (cmul_q_re ar ai br bi) (cmul_q_im ar ai br bi)
+      ≡ magsq_q ar ai *ℚ magsq_q br bi
+cmul_norm_multiplicative_q ar ai br bi = ring (reify atom) unfold alike in tt
+
+-- 2. Complex multiplication commutativity (real and imaginary parts).
+pub cmul_comm_re_q : (ar ai br bi : ℚ)
+    → cmul_q_re ar ai br bi ≡ cmul_q_re br bi ar ai
+cmul_comm_re_q ar ai br bi = ring (reify atom) unfold alike in tt
+
+pub cmul_comm_im_q : (ar ai br bi : ℚ)
+    → cmul_q_im ar ai br bi ≡ cmul_q_im br bi ar ai
+cmul_comm_im_q ar ai br bi = ring (reify atom) unfold alike in tt
+
+-- 3. Hermitian conjugate product symmetry: Re(a * conj(b)) = Re(b * conj(a)).
+pub hermitian_dot_sym_re_q : (ar ai br bi : ℚ)
+    → conj_mul_q_re ar ai br bi ≡ conj_mul_q_re br bi ar ai
+hermitian_dot_sym_re_q ar ai br bi = ring (reify atom) unfold alike in tt
+
+-- 4. Hermitian conjugate product antisymmetry: Im(a * conj(b)) = -Im(b * conj(a)).
+pub hermitian_dot_antisym_im_q : (ar ai br bi : ℚ)
+    → conj_mul_q_im ar ai br bi ≡ 𝟘 -ℚ conj_mul_q_im br bi ar ai
+hermitian_dot_antisym_im_q ar ai br bi = ring (reify atom) unfold alike in tt
+
+-- 5. Hermitian self-product equals squared magnitude (real part) and 0 (imaginary part).
+pub hermitian_self_re_q : (ar ai : ℚ)
+    → conj_mul_q_re ar ai ar ai ≡ magsq_q ar ai
+hermitian_self_re_q ar ai = ring (reify atom) unfold alike in tt
+
+pub hermitian_self_im_q : (ar ai : ℚ)
+    → conj_mul_q_im ar ai ar ai ≡ 𝟘
+hermitian_self_im_q ar ai = ring (reify atom) unfold alike in tt
+
+-- 6. Real-tap scaling squared magnitude: |t * a|^2 = t^2 * |a|^2.
+pub scale_norm_sq_q : (t ar ai : ℚ)
+    → magsq_q (t *ℚ ar) (t *ℚ ai) ≡ (t *ℚ t) *ℚ magsq_q ar ai
+scale_norm_sq_q t ar ai = ring (reify atom) unfold alike in tt

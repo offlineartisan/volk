@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_test")
+
+rattle_library(
+    name = "volk_opt",
+    deps = [
+        "//dsp_core",
+        "@rattle//library/std",
+    ],
+    visibility = ["//volk:__subpackages__"],
+)
+
+rattle_test(
+    name = "volk_opt_test",
+    size = "small",
+    crate = ":volk_opt",
+)

@@ -1,0 +1,16 @@
+{
+  "library": "volk",
+  "upstream_repo": "https://github.com/gnuradio/volk",
+  "upstream_commit": "a22b6de",
+  "license": "LGPL-3.0",
+  "regime": "B",
+  "format": "little-endian IEEE-754 f32 (complex interleaved [re, im])",
+  "kernels": [
+    {"name": "volk_32fc_32f_dot_prod_32fc", "blocks": 256, "len": 64, "golden_gen": "golden/dot_32fc_32f_gen.cpx32.bin", "golden_avx512": "golden/dot_32fc_32f_avx512.cpx32.bin", "max_abs_gen_vs_avx512": 2.384e-6},
+    {"name": "volk_32fc_x2_dot_prod_32fc", "blocks": 256, "len": 64, "golden": "golden/dot_32fc_x2_gen.cpx32.bin"},
+    {"name": "volk_32fc_x2_conjugate_dot_prod_32fc", "blocks": 256, "len": 64, "golden": "golden/conj_dot_32fc_x2_gen.cpx32.bin"},
+    {"name": "volk_32fc_x2_multiply_32fc", "n": 16384, "golden": "golden/mul_32fc_x2_16k.cpx32.bin"},
+    {"name": "volk_32fc_magnitude_32f", "n": 16384, "golden": "golden/mag_32fc_16k.f32.bin"},
+    {"name": "volk_32fc_magnitude_squared_32f", "n": 16384, "golden": "golden/magsq_32fc_16k.f32.bin"}
+  ]
+}
