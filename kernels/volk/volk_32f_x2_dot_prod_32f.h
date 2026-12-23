@@ -382,27 +382,50 @@ static inline void volk_32f_x2_dot_prod_32f_u_avx2_fma(float* result,
                                                        unsigned int num_points)
 {
     unsigned int number;
+    const unsigned int blockPoints = num_points / 32;
     const unsigned int eighthPoints = num_points / 8;
 
     const float* aPtr = input;
     const float* bPtr = taps;
 
-    __m256 dotProdVal = _mm256_setzero_ps();
+    __m256 dotProdVal0 = _mm256_setzero_ps();
+    __m256 dotProdVal1 = _mm256_setzero_ps();
+    __m256 dotProdVal2 = _mm256_setzero_ps();
+    __m256 dotProdVal3 = _mm256_setzero_ps();
     __m256 aVal1, bVal1;
 
-    for (number = 0; number < eighthPoints; number++) {
+    // Four independent accumulators, so the FMA latency does not stall the loop
+    for (number = 0; number < blockPoints; number++) {
+        aVal1 = _mm256_loadu_ps(aPtr + 0);
+        bVal1 = _mm256_loadu_ps(bPtr + 0);
+        dotProdVal0 = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal0);
+        aVal1 = _mm256_loadu_ps(aPtr + 8);
+        bVal1 = _mm256_loadu_ps(bPtr + 8);
+        dotProdVal1 = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal1);
+        aVal1 = _mm256_loadu_ps(aPtr + 16);
+        bVal1 = _mm256_loadu_ps(bPtr + 16);
+        dotProdVal2 = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal2);
+        aVal1 = _mm256_loadu_ps(aPtr + 24);
+        bVal1 = _mm256_loadu_ps(bPtr + 24);
+        dotProdVal3 = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal3);
+        aPtr += 32;
+        bPtr += 32;
+    }
 
+    dotProdVal0 = _mm256_add_ps(_mm256_add_ps(dotProdVal0, dotProdVal1),
+                                _mm256_add_ps(dotProdVal2, dotProdVal3));
+
+    for (number = blockPoints * 4; number < eighthPoints; number++) {
         aVal1 = _mm256_loadu_ps(aPtr);
         bVal1 = _mm256_loadu_ps(bPtr);
+        dotProdVal0 = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal0);
         aPtr += 8;
         bPtr += 8;
-
-        dotProdVal = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal);
     }
 
     __VOLK_ATTR_ALIGNED(32) float dotProductVector[8];
     _mm256_storeu_ps(dotProductVector,
-                     dotProdVal); // Store the results back into the dot product vector
+                     dotProdVal0); // Store the results back into the dot product vector
 
     float dotProduct = dotProductVector[0] + dotProductVector[1] + dotProductVector[2] +
                        dotProductVector[3] + dotProductVector[4] + dotProductVector[5] +
@@ -424,27 +447,50 @@ static inline void volk_32f_x2_dot_prod_32f_u_avx512f(float* result,
                                                       unsigned int num_points)
 {
     unsigned int number;
+    const unsigned int blockPoints = num_points / 64;
     const unsigned int sixteenthPoints = num_points / 16;
 
     const float* aPtr = input;
     const float* bPtr = taps;
 
-    __m512 dotProdVal = _mm512_setzero_ps();
+    __m512 dotProdVal0 = _mm512_setzero_ps();
+    __m512 dotProdVal1 = _mm512_setzero_ps();
+    __m512 dotProdVal2 = _mm512_setzero_ps();
+    __m512 dotProdVal3 = _mm512_setzero_ps();
     __m512 aVal1, bVal1;
 
-    for (number = 0; number < sixteenthPoints; number++) {
+    // Four independent accumulators, so the FMA latency does not stall the loop
+    for (number = 0; number < blockPoints; number++) {
+        aVal1 = _mm512_loadu_ps(aPtr + 0);
+        bVal1 = _mm512_loadu_ps(bPtr + 0);
+        dotProdVal0 = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal0);
+        aVal1 = _mm512_loadu_ps(aPtr + 16);
+        bVal1 = _mm512_loadu_ps(bPtr + 16);
+        dotProdVal1 = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal1);
+        aVal1 = _mm512_loadu_ps(aPtr + 32);
+        bVal1 = _mm512_loadu_ps(bPtr + 32);
+        dotProdVal2 = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal2);
+        aVal1 = _mm512_loadu_ps(aPtr + 48);
+        bVal1 = _mm512_loadu_ps(bPtr + 48);
+        dotProdVal3 = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal3);
+        aPtr += 64;
+        bPtr += 64;
+    }
 
+    dotProdVal0 = _mm512_add_ps(_mm512_add_ps(dotProdVal0, dotProdVal1),
+                                _mm512_add_ps(dotProdVal2, dotProdVal3));
+
+    for (number = blockPoints * 4; number < sixteenthPoints; number++) {
         aVal1 = _mm512_loadu_ps(aPtr);
         bVal1 = _mm512_loadu_ps(bPtr);
+        dotProdVal0 = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal0);
         aPtr += 16;
         bPtr += 16;
-
-        dotProdVal = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal);
     }
 
     __VOLK_ATTR_ALIGNED(64) float dotProductVector[16];
     _mm512_storeu_ps(dotProductVector,
-                     dotProdVal); // Store the results back into the dot product vector
+                     dotProdVal0); // Store the results back into the dot product vector
 
     float dotProduct = dotProductVector[0] + dotProductVector[1] + dotProductVector[2] +
                        dotProductVector[3] + dotProductVector[4] + dotProductVector[5] +
@@ -766,27 +812,50 @@ static inline void volk_32f_x2_dot_prod_32f_a_avx2_fma(float* result,
                                                        unsigned int num_points)
 {
     unsigned int number;
+    const unsigned int blockPoints = num_points / 32;
     const unsigned int eighthPoints = num_points / 8;
 
     const float* aPtr = input;
     const float* bPtr = taps;
 
-    __m256 dotProdVal = _mm256_setzero_ps();
+    __m256 dotProdVal0 = _mm256_setzero_ps();
+    __m256 dotProdVal1 = _mm256_setzero_ps();
+    __m256 dotProdVal2 = _mm256_setzero_ps();
+    __m256 dotProdVal3 = _mm256_setzero_ps();
     __m256 aVal1, bVal1;
 
-    for (number = 0; number < eighthPoints; number++) {
+    // Four independent accumulators, so the FMA latency does not stall the loop
+    for (number = 0; number < blockPoints; number++) {
+        aVal1 = _mm256_load_ps(aPtr + 0);
+        bVal1 = _mm256_load_ps(bPtr + 0);
+        dotProdVal0 = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal0);
+        aVal1 = _mm256_load_ps(aPtr + 8);
+        bVal1 = _mm256_load_ps(bPtr + 8);
+        dotProdVal1 = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal1);
+        aVal1 = _mm256_load_ps(aPtr + 16);
+        bVal1 = _mm256_load_ps(bPtr + 16);
+        dotProdVal2 = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal2);
+        aVal1 = _mm256_load_ps(aPtr + 24);
+        bVal1 = _mm256_load_ps(bPtr + 24);
+        dotProdVal3 = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal3);
+        aPtr += 32;
+        bPtr += 32;
+    }
 
+    dotProdVal0 = _mm256_add_ps(_mm256_add_ps(dotProdVal0, dotProdVal1),
+                                _mm256_add_ps(dotProdVal2, dotProdVal3));
+
+    for (number = blockPoints * 4; number < eighthPoints; number++) {
         aVal1 = _mm256_load_ps(aPtr);
         bVal1 = _mm256_load_ps(bPtr);
+        dotProdVal0 = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal0);
         aPtr += 8;
         bPtr += 8;
-
-        dotProdVal = _mm256_fmadd_ps(aVal1, bVal1, dotProdVal);
     }
 
     __VOLK_ATTR_ALIGNED(32) float dotProductVector[8];
     _mm256_store_ps(dotProductVector,
-                    dotProdVal); // Store the results back into the dot product vector
+                    dotProdVal0); // Store the results back into the dot product vector
 
     float dotProduct = dotProductVector[0] + dotProductVector[1] + dotProductVector[2] +
                        dotProductVector[3] + dotProductVector[4] + dotProductVector[5] +
@@ -808,27 +877,50 @@ static inline void volk_32f_x2_dot_prod_32f_a_avx512f(float* result,
                                                       unsigned int num_points)
 {
     unsigned int number;
+    const unsigned int blockPoints = num_points / 64;
     const unsigned int sixteenthPoints = num_points / 16;
 
     const float* aPtr = input;
     const float* bPtr = taps;
 
-    __m512 dotProdVal = _mm512_setzero_ps();
+    __m512 dotProdVal0 = _mm512_setzero_ps();
+    __m512 dotProdVal1 = _mm512_setzero_ps();
+    __m512 dotProdVal2 = _mm512_setzero_ps();
+    __m512 dotProdVal3 = _mm512_setzero_ps();
     __m512 aVal1, bVal1;
 
-    for (number = 0; number < sixteenthPoints; number++) {
+    // Four independent accumulators, so the FMA latency does not stall the loop
+    for (number = 0; number < blockPoints; number++) {
+        aVal1 = _mm512_load_ps(aPtr + 0);
+        bVal1 = _mm512_load_ps(bPtr + 0);
+        dotProdVal0 = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal0);
+        aVal1 = _mm512_load_ps(aPtr + 16);
+        bVal1 = _mm512_load_ps(bPtr + 16);
+        dotProdVal1 = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal1);
+        aVal1 = _mm512_load_ps(aPtr + 32);
+        bVal1 = _mm512_load_ps(bPtr + 32);
+        dotProdVal2 = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal2);
+        aVal1 = _mm512_load_ps(aPtr + 48);
+        bVal1 = _mm512_load_ps(bPtr + 48);
+        dotProdVal3 = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal3);
+        aPtr += 64;
+        bPtr += 64;
+    }
 
+    dotProdVal0 = _mm512_add_ps(_mm512_add_ps(dotProdVal0, dotProdVal1),
+                                _mm512_add_ps(dotProdVal2, dotProdVal3));
+
+    for (number = blockPoints * 4; number < sixteenthPoints; number++) {
         aVal1 = _mm512_load_ps(aPtr);
         bVal1 = _mm512_load_ps(bPtr);
+        dotProdVal0 = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal0);
         aPtr += 16;
         bPtr += 16;
-
-        dotProdVal = _mm512_fmadd_ps(aVal1, bVal1, dotProdVal);
     }
 
     __VOLK_ATTR_ALIGNED(64) float dotProductVector[16];
     _mm512_store_ps(dotProductVector,
-                    dotProdVal); // Store the results back into the dot product vector
+                    dotProdVal0); // Store the results back into the dot product vector
 
     float dotProduct = dotProductVector[0] + dotProductVector[1] + dotProductVector[2] +
                        dotProductVector[3] + dotProductVector[4] + dotProductVector[5] +
