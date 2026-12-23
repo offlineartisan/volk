@@ -242,43 +242,65 @@ static inline void volk_32fc_x2_dot_prod_32fc_u_avx_fma(lv_32fc_t* result,
     memset(&dotProduct, 0x0, 2 * sizeof(float));
 
     unsigned int number = 0;
+    const unsigned int sixteenthPoints = num_points / 16;
     const unsigned int quarterPoints = num_points / 4;
 
-    __m256 x, y, yl, yh, z, tmp1, tmp2, dotProdVal;
+    __m256 x, y, z;
+    // prodReal holds ar*cr, ai*cr and prodImag holds ar*ci, ai*ci, summed per lane
+    __m256 prodReal0 = _mm256_setzero_ps();
+    __m256 prodReal1 = _mm256_setzero_ps();
+    __m256 prodReal2 = _mm256_setzero_ps();
+    __m256 prodReal3 = _mm256_setzero_ps();
+    __m256 prodImag0 = _mm256_setzero_ps();
+    __m256 prodImag1 = _mm256_setzero_ps();
+    __m256 prodImag2 = _mm256_setzero_ps();
+    __m256 prodImag3 = _mm256_setzero_ps();
 
-    const lv_32fc_t* a = input;
-    const lv_32fc_t* b = taps;
+    const float* a = (const float*)input;
+    const float* b = (const float*)taps;
 
-    dotProdVal = _mm256_setzero_ps();
-
-    for (; number < quarterPoints; number++) {
-
-        x = _mm256_loadu_ps((float*)a); // Load a,b,e,f as ar,ai,br,bi,er,ei,fr,fi
-        y = _mm256_loadu_ps((float*)b); // Load c,d,g,h as cr,ci,dr,di,gr,gi,hr,hi
-
-        yl = _mm256_moveldup_ps(y); // Load yl with cr,cr,dr,dr,gr,gr,hr,hr
-        yh = _mm256_movehdup_ps(y); // Load yh with ci,ci,di,di,gi,gi,hi,hi
-
-        tmp1 = x;
-
-        x = _mm256_shuffle_ps(x, x, 0xB1); // Re-arrange x to be ai,ar,bi,br,ei,er,fi,fr
-
-        tmp2 = _mm256_mul_ps(x, yh); // tmp2 = ai*ci,ar*ci,bi*di,br*di ...
-
-        z = _mm256_fmaddsub_ps(
-            tmp1, yl, tmp2); // ar*cr-ai*ci, ai*cr+ar*ci, br*dr-bi*di, bi*dr+br*di
-
-        dotProdVal = _mm256_add_ps(dotProdVal,
-                                   z); // Add the complex multiplication results together
-
-        a += 4;
-        b += 4;
+    // Four independent accumulator pairs, so the FMA latency does not stall the loop
+    for (; number < sixteenthPoints; number++) {
+        x = _mm256_loadu_ps(a + 0);
+        y = _mm256_loadu_ps(b + 0);
+        prodReal0 = _mm256_fmadd_ps(x, _mm256_moveldup_ps(y), prodReal0);
+        prodImag0 = _mm256_fmadd_ps(x, _mm256_movehdup_ps(y), prodImag0);
+        x = _mm256_loadu_ps(a + 8);
+        y = _mm256_loadu_ps(b + 8);
+        prodReal1 = _mm256_fmadd_ps(x, _mm256_moveldup_ps(y), prodReal1);
+        prodImag1 = _mm256_fmadd_ps(x, _mm256_movehdup_ps(y), prodImag1);
+        x = _mm256_loadu_ps(a + 16);
+        y = _mm256_loadu_ps(b + 16);
+        prodReal2 = _mm256_fmadd_ps(x, _mm256_moveldup_ps(y), prodReal2);
+        prodImag2 = _mm256_fmadd_ps(x, _mm256_movehdup_ps(y), prodImag2);
+        x = _mm256_loadu_ps(a + 24);
+        y = _mm256_loadu_ps(b + 24);
+        prodReal3 = _mm256_fmadd_ps(x, _mm256_moveldup_ps(y), prodReal3);
+        prodImag3 = _mm256_fmadd_ps(x, _mm256_movehdup_ps(y), prodImag3);
+        a += 32;
+        b += 32;
     }
+
+    prodReal0 = _mm256_add_ps(_mm256_add_ps(prodReal0, prodReal1),
+                              _mm256_add_ps(prodReal2, prodReal3));
+    prodImag0 = _mm256_add_ps(_mm256_add_ps(prodImag0, prodImag1),
+                              _mm256_add_ps(prodImag2, prodImag3));
+
+    for (number = sixteenthPoints * 4; number < quarterPoints; number++) {
+        x = _mm256_loadu_ps(a);
+        y = _mm256_loadu_ps(b);
+        prodReal0 = _mm256_fmadd_ps(x, _mm256_moveldup_ps(y), prodReal0);
+        prodImag0 = _mm256_fmadd_ps(x, _mm256_movehdup_ps(y), prodImag0);
+        a += 8;
+        b += 8;
+    }
+
+    // Swap prodImag to ai*ci, ar*ci: then ar*cr-ai*ci, ai*cr+ar*ci
+    z = _mm256_addsub_ps(prodReal0, _mm256_shuffle_ps(prodImag0, prodImag0, 0xB1));
 
     __VOLK_ATTR_ALIGNED(32) lv_32fc_t dotProductVector[4];
 
-    _mm256_storeu_ps((float*)dotProductVector,
-                     dotProdVal); // Store the results back into the dot product vector
+    _mm256_storeu_ps((float*)dotProductVector, z);
 
     dotProduct += (dotProductVector[0] + dotProductVector[1] + dotProductVector[2] +
                    dotProductVector[3]);
@@ -769,43 +791,65 @@ static inline void volk_32fc_x2_dot_prod_32fc_a_avx_fma(lv_32fc_t* result,
     memset(&dotProduct, 0x0, 2 * sizeof(float));
 
     unsigned int number = 0;
+    const unsigned int sixteenthPoints = num_points / 16;
     const unsigned int quarterPoints = num_points / 4;
 
-    __m256 x, y, yl, yh, z, tmp1, tmp2, dotProdVal;
+    __m256 x, y, z;
+    // prodReal holds ar*cr, ai*cr and prodImag holds ar*ci, ai*ci, summed per lane
+    __m256 prodReal0 = _mm256_setzero_ps();
+    __m256 prodReal1 = _mm256_setzero_ps();
+    __m256 prodReal2 = _mm256_setzero_ps();
+    __m256 prodReal3 = _mm256_setzero_ps();
+    __m256 prodImag0 = _mm256_setzero_ps();
+    __m256 prodImag1 = _mm256_setzero_ps();
+    __m256 prodImag2 = _mm256_setzero_ps();
+    __m256 prodImag3 = _mm256_setzero_ps();
 
-    const lv_32fc_t* a = input;
-    const lv_32fc_t* b = taps;
+    const float* a = (const float*)input;
+    const float* b = (const float*)taps;
 
-    dotProdVal = _mm256_setzero_ps();
-
-    for (; number < quarterPoints; number++) {
-
-        x = _mm256_load_ps((float*)a); // Load a,b,e,f as ar,ai,br,bi,er,ei,fr,fi
-        y = _mm256_load_ps((float*)b); // Load c,d,g,h as cr,ci,dr,di,gr,gi,hr,hi
-
-        yl = _mm256_moveldup_ps(y); // Load yl with cr,cr,dr,dr,gr,gr,hr,hr
-        yh = _mm256_movehdup_ps(y); // Load yh with ci,ci,di,di,gi,gi,hi,hi
-
-        tmp1 = x;
-
-        x = _mm256_shuffle_ps(x, x, 0xB1); // Re-arrange x to be ai,ar,bi,br,ei,er,fi,fr
-
-        tmp2 = _mm256_mul_ps(x, yh); // tmp2 = ai*ci,ar*ci,bi*di,br*di ...
-
-        z = _mm256_fmaddsub_ps(
-            tmp1, yl, tmp2); // ar*cr-ai*ci, ai*cr+ar*ci, br*dr-bi*di, bi*dr+br*di
-
-        dotProdVal = _mm256_add_ps(dotProdVal,
-                                   z); // Add the complex multiplication results together
-
-        a += 4;
-        b += 4;
+    // Four independent accumulator pairs, so the FMA latency does not stall the loop
+    for (; number < sixteenthPoints; number++) {
+        x = _mm256_load_ps(a + 0);
+        y = _mm256_load_ps(b + 0);
+        prodReal0 = _mm256_fmadd_ps(x, _mm256_moveldup_ps(y), prodReal0);
+        prodImag0 = _mm256_fmadd_ps(x, _mm256_movehdup_ps(y), prodImag0);
+        x = _mm256_load_ps(a + 8);
+        y = _mm256_load_ps(b + 8);
+        prodReal1 = _mm256_fmadd_ps(x, _mm256_moveldup_ps(y), prodReal1);
+        prodImag1 = _mm256_fmadd_ps(x, _mm256_movehdup_ps(y), prodImag1);
+        x = _mm256_load_ps(a + 16);
+        y = _mm256_load_ps(b + 16);
+        prodReal2 = _mm256_fmadd_ps(x, _mm256_moveldup_ps(y), prodReal2);
+        prodImag2 = _mm256_fmadd_ps(x, _mm256_movehdup_ps(y), prodImag2);
+        x = _mm256_load_ps(a + 24);
+        y = _mm256_load_ps(b + 24);
+        prodReal3 = _mm256_fmadd_ps(x, _mm256_moveldup_ps(y), prodReal3);
+        prodImag3 = _mm256_fmadd_ps(x, _mm256_movehdup_ps(y), prodImag3);
+        a += 32;
+        b += 32;
     }
+
+    prodReal0 = _mm256_add_ps(_mm256_add_ps(prodReal0, prodReal1),
+                              _mm256_add_ps(prodReal2, prodReal3));
+    prodImag0 = _mm256_add_ps(_mm256_add_ps(prodImag0, prodImag1),
+                              _mm256_add_ps(prodImag2, prodImag3));
+
+    for (number = sixteenthPoints * 4; number < quarterPoints; number++) {
+        x = _mm256_load_ps(a);
+        y = _mm256_load_ps(b);
+        prodReal0 = _mm256_fmadd_ps(x, _mm256_moveldup_ps(y), prodReal0);
+        prodImag0 = _mm256_fmadd_ps(x, _mm256_movehdup_ps(y), prodImag0);
+        a += 8;
+        b += 8;
+    }
+
+    // Swap prodImag to ai*ci, ar*ci: then ar*cr-ai*ci, ai*cr+ar*ci
+    z = _mm256_addsub_ps(prodReal0, _mm256_shuffle_ps(prodImag0, prodImag0, 0xB1));
 
     __VOLK_ATTR_ALIGNED(32) lv_32fc_t dotProductVector[4];
 
-    _mm256_store_ps((float*)dotProductVector,
-                    dotProdVal); // Store the results back into the dot product vector
+    _mm256_store_ps((float*)dotProductVector, z);
 
     dotProduct += (dotProductVector[0] + dotProductVector[1] + dotProductVector[2] +
                    dotProductVector[3]);
